@@ -9,12 +9,6 @@ description: "A constrained model that reads your conversation and tool definiti
 "og:title": "Tool Calling: Toolcall overview"
 ---
 
-<Note>
-The `toolcall` model is in **alpha**. The API shape and behavior may change,
-and there is no SLA yet. We welcome feedback at
-[support@scaledown.ai](mailto:support@scaledown.ai).
-</Note>
-
 ## What it does
 
 The `toolcall` model, called through the OpenAI-compatible `POST /v1/chat/completions` endpoint, reads a conversation plus your tool definitions and returns the tool call to make, in the standard OpenAI `tool_calls` format. It is a Constrained Decoding Model (CDM): it is constrained to the tools you supply, so it never generates free-form prose, never invents a function name, and every call's arguments validate against that tool's JSON Schema. It does not run the tool - your application does.

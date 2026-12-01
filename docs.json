@@ -9,7 +9,7 @@
   "openapi": "api-reference/openapi.json",
   "api": {
     "baseUrl": [
-      "https://api.scaledown.xyz"
+      "https://api.scaledown.ai"
     ],
     "auth": {
       "method": "key",
@@ -58,19 +58,7 @@
             "icon": "tags",
             "pages": [
               "api-reference/classify-overview",
-              {
-                "group": "Custom ScaleDown API",
-                "pages": [
-                  "api-reference/classify"
-                ]
-              },
-              {
-                "group": "Decisions API (Jev-compatible)",
-                "pages": [
-                  "api-reference/decisions-overview",
-                  "api-reference/decisions"
-                ]
-              }
+              "api-reference/decisions"
             ]
           },
           {
@@ -82,24 +70,11 @@
             ]
           },
           {
-            "group": "Toolcall (Alpha)",
+            "group": "Toolcall",
             "icon": "wrench",
             "pages": [
               "api-reference/toolcall-overview",
               "api-reference/toolcall"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Benchmarks",
-        "icon": "chart-line",
-        "groups": [
-          {
-            "group": "Benchmarks",
-            "pages": [
-              "benchmarks/overview",
-              "benchmarks/providers"
             ]
           }
         ]

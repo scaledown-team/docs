@@ -1,37 +1,34 @@
 ---
 title: "Understanding the response"
-description: "What the Compress API returns and how to read it."
+description: "What the Extract API returns and how to read it."
 "og:image": "https://docs.scaledown.ai/pictures/cards/default.png"
 "twitter:image": "https://docs.scaledown.ai/pictures/cards/default.png"
 "og:image:width": "1200"
 "og:image:height": "630"
 ---
 
-The API response provides the compressed prompt along with useful metadata about the operation.
+Extract returns a standard OpenAI `chat.completion`. The extraction result is a **JSON string** in `choices[0].message.content`, so parse it before reading the fields.
+
 ```json
 {
-  "results": {
-    "success": true,
-    "compressed_prompt": "Your optimized context here...",
-    "original_prompt": "Summarize the key facts.",
-    "original_prompt_tokens": 150,
-    "compressed_prompt_tokens": 65,
-    "compression_ratio": 0.43
-  },
-  "model_used": "gpt-4o",
-  "input_tokens": 150,
-  "total_original_tokens": 150,
-  "total_compressed_tokens": 65,
-  "num_pairs_processed": 1,
-  "num_successful": 1,
-  "num_failed": 0,
-  "successful": true,
-  "partially_successful": false,
-  "latency_ms": 2341,
-  "request_metadata": {
-    "compression_time_ms": 2341,
-    "compression_rate": "auto",
-    "average_compression_ratio": 0.43
-  }
+  "entities": [
+    {"text": "Acme Corp", "type": "vendor", "confidence": 0.97, "start": 0, "end": 9, "context": "Acme Corp invoiced $500 on 2024-01-05."},
+    {"text": "$500", "type": "amount", "confidence": 0.95, "start": 19, "end": 23, "context": "Acme Corp invoiced $500 on 2024-01-05."},
+    {"text": "2024-01-05", "type": "date", "confidence": 0.96, "start": 27, "end": 37, "context": "Acme Corp invoiced $500 on 2024-01-05."}
+  ],
+  "structured_result": null,
+  "input_tokens": 142,
+  "ocr_text": null
 }
 ```
+
+| Field | Meaning |
+|---|---|
+| `entities` | Each extracted value, with its `type` (the property name from your schema), `confidence` (0-1), character offsets `start` / `end`, and surrounding `context`. |
+| `structured_result` | Set when your schema uses nested objects or arrays; `null` for flat schemas. |
+| `input_tokens` | Input tokens billed for the request. |
+| `ocr_text` | The text read from a `document` you sent, or `null`. |
+
+The outer `chat.completion` also carries `model` and a `usage` object with `prompt_tokens`, `completion_tokens` and `total_tokens`.
+
+See the [Extract reference](/api-reference/extract) for every field, and the [Compress](/api-reference/compress) and other model references for their response shapes.

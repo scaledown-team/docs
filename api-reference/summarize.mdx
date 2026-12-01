@@ -1,5 +1,6 @@
 ---
-title: "Summarize"
+title: "Summarize reference"
+sidebarTitle: "Reference"
 description: "Produce an abstractive summary of a block of text through the OpenAI-compatible chat completions API."
 "og:image": "https://docs.scaledown.ai/pictures/cards/summarize.png"
 "twitter:image": "https://docs.scaledown.ai/pictures/cards/summarize.png"
@@ -14,7 +15,7 @@ Summarize is called through the OpenAI-compatible `POST /v1/chat/completions` en
 Because the endpoint is OpenAI-compatible, you can point an unmodified OpenAI or OpenRouter SDK at ScaleDown by changing only the base URL and API key.
 
 ```
-POST https://api.scaledown.xyz/v1/chat/completions
+POST https://api.scaledown.ai/v1/chat/completions
 ```
 
 ## Request
@@ -113,7 +114,7 @@ Include your API key in every request using the `x-api-key` header. `Authorizati
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/v1/chat/completions \
+curl -X POST https://api.scaledown.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -129,7 +130,7 @@ import json
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://api.scaledown.xyz/v1",
+    base_url="https://api.scaledown.ai/v1",
     api_key="<your-api-key>",
 )
 
@@ -144,7 +145,7 @@ print(json.loads(r.choices[0].message.content)["summary"])
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "https://api.scaledown.xyz/v1",
+  baseURL: "https://api.scaledown.ai/v1",
   apiKey: "<your-api-key>",
 });
 
@@ -185,7 +186,7 @@ Put format, language, focus area, or length guidance in a **system** message. It
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/v1/chat/completions \
+curl -X POST https://api.scaledown.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -247,7 +248,7 @@ Pass a base64-encoded image or PDF through `extra_body` (`extra_body` fields are
 ```bash cURL
 DOCUMENT=$(base64 -b 0 -i report.pdf)
 
-curl -X POST https://api.scaledown.xyz/v1/chat/completions \
+curl -X POST https://api.scaledown.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
