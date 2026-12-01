@@ -1,6 +1,6 @@
 ---
-title: "Compress"
-openapi: "POST /compress/raw/"
+title: "Compress reference"
+sidebarTitle: "Reference"
 description: "Compress a prompt and context to reduce token usage while preserving semantic meaning."
 "og:image": "https://docs.scaledown.ai/pictures/cards/compress.png"
 "twitter:image": "https://docs.scaledown.ai/pictures/cards/compress.png"
@@ -11,6 +11,10 @@ description: "Compress a prompt and context to reduce token usage while preservi
 ## Overview
 
 The `/compress/raw/` endpoint compresses your prompt and context, reducing token count while maintaining the semantic integrity needed for high-quality AI responses. Compression ratios of 50–70% are typical, with no meaningful degradation in downstream model output quality.
+
+```
+POST https://api.scaledown.ai/compress/raw/
+```
 
 ## Request
 
@@ -125,7 +129,7 @@ Include your API key in every request using the `x-api-key` header.
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/compress/raw/ \
+curl -X POST https://api.scaledown.ai/compress/raw/ \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -141,7 +145,7 @@ curl -X POST https://api.scaledown.xyz/compress/raw/ \
 import requests
 
 response = requests.post(
-    "https://api.scaledown.xyz/compress/raw/",
+    "https://api.scaledown.ai/compress/raw/",
     headers={"x-api-key": "<your-api-key>"},
     json={
         "context": "ScaleDown is a context engineering platform. It compresses AI prompts while preserving semantic integrity...",
@@ -153,7 +157,7 @@ print(response.json())
 ```
 
 ```typescript TypeScript
-const response = await fetch("https://api.scaledown.xyz/compress/raw/", {
+const response = await fetch("https://api.scaledown.ai/compress/raw/", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -207,7 +211,7 @@ Pass a number for `rate` when you want a fixed level of compression. `rate` is t
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/compress/raw/ \
+curl -X POST https://api.scaledown.ai/compress/raw/ \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -223,7 +227,7 @@ curl -X POST https://api.scaledown.xyz/compress/raw/ \
 import requests
 
 response = requests.post(
-    "https://api.scaledown.xyz/compress/raw/",
+    "https://api.scaledown.ai/compress/raw/",
     headers={"x-api-key": "<your-api-key>"},
     json={
         "context": "...",
@@ -235,7 +239,7 @@ print(response.json())
 ```
 
 ```typescript TypeScript
-const response = await fetch("https://api.scaledown.xyz/compress/raw/", {
+const response = await fetch("https://api.scaledown.ai/compress/raw/", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",

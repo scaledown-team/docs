@@ -1,79 +1,53 @@
 ---
 title: "Classify overview"
 sidebarTitle: "Overview"
-description: "Score text against labels you define. Use the custom /classify API for labels with rubrics, or the Jev-compatible Decisions API for typed questions."
+description: "Answer typed choice, yes/no and scale questions about a piece of text with calibrated probabilities, through the Decisions API."
 "og:image": "https://docs.scaledown.ai/pictures/cards/classify.png"
 "twitter:image": "https://docs.scaledown.ai/pictures/cards/classify.png"
 "og:image:width": "1200"
 "og:image:height": "630"
 ---
 
-## Two ways to classify
-
-Classify is one model (`classify`, or `classify-1` to pin version 1) with two APIs. Pick based on the request shape you want to send.
-
-| | Custom ScaleDown API | Decisions API (Jev-compatible) |
-|---|---|---|
-| Endpoint | [`POST /classify`](/api-reference/classify) | [`POST /v1/scaledown`](/api-reference/decisions) |
-| You send | Text plus a list of `labels`, each with a `rubric` | A `state` plus named `questions` of type `choice`, `noul` or `score` |
-| You get | A probability per label and a `top_label` | One typed answer per question |
-| Best for | Routing, tagging and moderation where you write the rubrics | Porting an existing Jev integration, or asking several different questions about one item at once |
-| Extras | Batching (`chunks`), multi-label, image input, `reasoning` | Same request and response shape as Jev |
-
-If you are not migrating from Jev, start with `/classify`. The Decisions API runs on the same scoring model, as a thinner layer over `/classify`.
-
 ## What it does
 
-The `/classify` endpoint takes a piece of text and a set of labels you define, then returns a probability score for each label indicating how well the text fits. Scores are softmax-normalised across all labels so they sum to 1.0, and the highest-scoring label is returned as `top_label`.
+Classify (`classify`, or `classify-1` to pin version 1) is called through the Decisions API. The `/v1/scaledown` endpoint answers typed questions about a piece of text or a document, in the same request/response shape as [TypeSafe's Jev Decisions API](https://openrouter.ai/docs/guides/community/jev) (`POST /api/alpha/decisions` on OpenRouter). If you already have integration code written against Jev, it should work against `/v1/scaledown` with only the base URL changed.
 
-Each label is scored by running the text against a **rubric** - a yes/no question you write that describes what the label means. The model judges how strongly the text "answers yes" to each question, then normalises the results into a probability distribution.
+You send a `state` object (the item being decided on) and a `questions` map, where each question is one of three typed primitives:
+
+- **`choice`** - pick exactly one option from a set of criteria. Backed by the same calibrated single-label decode as `/classify`.
+- **`noul`** - an independent yes/no question, answered as a probability. Backed by the same calibrated binary decode `/classify` uses in multi-label mode.
+- **`score`** - an ordered-scale question, e.g. rating severity or quality. Answered with the same calibrated decode as `choice`, over an ordered list of levels, then reduced to a probability-weighted expected value - see [How `score` is calculated](/api-reference/decisions#how-score-is-calculated).
+
+Every question in a request is answered against the same shared `state`, concurrently.
 
 ## When to use it
 
-**You need to route incoming content.** Support tickets, user messages, or documents need to reach the right handler. Classify lets you define your own categories without training a model - just write rubrics that describe each category.
+**You're porting an existing Jev integration.** `/v1/scaledown` accepts the same request shape and returns the same response shape, so a Jev-based routing or tagging layer can point at `api.scaledown.ai` instead with minimal changes.
 
-**You're building a moderation layer.** A two-label setup (`spam` / `not spam`, `safe` / `unsafe`) gives you a confidence score you can threshold however your policy requires.
+**You want several classification decisions from one request.** Mix `choice`, `noul`, and `score` questions in a single call - e.g. pick a category, check an independent tag, *and* rate severity - instead of making separate `/classify` calls.
 
-**You need intent detection.** Identify whether an incoming message is a question, complaint, feedback, or cancellation request - and act on it accordingly.
-
-**You want domain tagging at scale.** Tag documents as `medical`, `legal`, `financial`, or any domain relevant to your pipeline, without fine-tuning or labelling training data.
-
-## Common use cases
-
-| Use case | How classify helps |
-|---|---|
-| Support ticket triage | Route tickets to billing, technical, or account teams automatically |
-| Content moderation | Score content against a rubric for spam, toxicity, or policy violations |
-| Intent detection | Identify question / complaint / feedback / cancellation intent |
-| Domain tagging | Label documents by topic for downstream routing or filtering |
-| Lead qualification | Score inbound inquiries against criteria like urgency or deal size |
-| Email categorisation | Sort inbound email into categories without a rules engine |
+**You don't need our classify-specific features.** `/v1/scaledown` is a thin, standard-shaped layer over `/classify`. If you need batching (`chunks`), image-direct multimodal input, or the free-form `reasoning` explanation (returned by default, controlled by the `reasoning` parameter), use `/classify` directly - `/v1/scaledown` intentionally doesn't expose those.
 
 ## How it fits into your workflow
 
-Classify sits between your input source and your routing or handling logic. You pass in the raw text - a ticket, a message, a document - and use the scores to decide what to do next.
-
 ```
-[Incoming text] → [POST /classify] → [Route based on top_label or scores]
+[Jev-shaped request] → [POST /v1/scaledown] → [choice/noul/score answered via /classify's scoring] → [answers + usage]
 ```
 
-The response gives you both a `top_label` for simple routing and the full `scores` map if you need finer-grained control (e.g. only act if the top score exceeds a threshold).
+Internally, each `choice` question becomes one single-label classify call (its `criteria` become labels), each `noul` question becomes one binary yes/no classify call, and each `score` question becomes one single-label classify call over its ordered levels (reduced afterward to an expected value). All run concurrently against the shared `state`, and the response's `usage` is the sum of every internal call's tokens.
 
-## Writing good rubrics
+## Model
 
-The rubric is the most important part of a classify request. Poor rubrics produce noisy, unreliable scores; well-written rubrics are specific, direct, and independent.
+The supported `model` values are `"classify"` (always the latest version) and `"classify-1"` (pinned to version 1), which are currently identical. `"classify-1"` is the default when the field is omitted. Sending any other value returns `422`. There's currently no way to select a different backend model through this endpoint.
 
-**Rules of thumb:**
+## Differences from Jev
 
-- **Be specific.** Vague rubrics produce low-confidence scores.
-- **Frame as a yes/no question.** "Does this text describe X?" outperforms "X content".
-- **Avoid negations.** "Is this NOT about finance?" will confuse the model. Use a positive label instead.
-- **Keep rubrics independent.** Overlapping rubrics (e.g. "Is this medical?" and "Is this about health?") split probability mass unpredictably.
-
-**Examples:**
-
-| Label | Poor rubric | Good rubric |
-|-------|-------------|-------------|
-| `medical` | `medical content` | `Does this text describe a medical condition, symptom, treatment, or health topic?` |
-| `urgent` | `urgent or important` | `Does this text indicate that the sender needs an immediate response or is describing a time-sensitive situation?` |
-| `complaint` | `negative feedback` | `Is this text expressing dissatisfaction, frustration, or a formal complaint about a product or service?` |
+| | Jev | `/v1/scaledown` |
+|---|---|---|
+| `choice` / `noul` / `score` | ✅ | ✅ |
+| Mixed question types per request | ✅ | ✅ - routed internally, answered concurrently |
+| Arbitrary multi-field `state` object | ✅ | Only `state.text` / `state.document` are read |
+| Model selection | Multiple models | Only `"classify"` / `"classify-1"` |
+| Batch input (many items per request) | ❌ | Not on `/v1/scaledown` - use `/classify`'s `chunks` |
+| Document / image classification | ❌ | `state.document` + `state.document_mime_type` (non-standard extension) |
+| Free-form reasoning explanation | ❌ | Not available on this endpoint (see `/classify`'s `reasoning` field) |

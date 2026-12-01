@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "https://api.scaledown.xyz"
+      "url": "https://api.scaledown.ai"
     }
   ],
   "security": [
@@ -196,7 +196,7 @@
     "/v1/scaledown": {
       "post": {
         "summary": "Decisions",
-        "description": "Jev (TypeSafe)-compatible endpoint: answer typed choice/noul/score questions about a shared state object.",
+        "description": "Decisions API endpoint: answer typed choice/noul/score questions about a shared state object.",
         "operationId": "decisions",
         "requestBody": {
           "required": true,

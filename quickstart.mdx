@@ -9,141 +9,176 @@ description: "Make your first ScaleDown request in three steps."
 
 ## Your First ScaleDown Request
 
-### Step 1: Set Up Your Request
+This quickstart uses the **Extract** model to pull structured fields out of text. Extract is called through the OpenAI-compatible chat completions endpoint, so you can use an unmodified OpenAI SDK.
 
-Here's how to make your first API call to compress a prompt.
+ScaleDown has five models: Classify, Extract, Toolcall, Summarize and Compress. Once this works, the others use the same API key and base URL.
+
+### Step 1: Set up your client
+
+Point the client at the ScaleDown base URL and use your API key (replace `YOUR_API_KEY` with your actual key).
 
 <Tabs>
   <Tab title="Python" icon="python">
     ```python
-    import requests
     import json
+    from openai import OpenAI
 
-    # ScaleDown API endpoint
-    url = "https://api.scaledown.xyz/compress/raw/"
-
-    # Your headers (replace YOUR_API_KEY with your actual key)
-    headers = {
-        'x-api-key': 'YOUR_API_KEY',
-        'Content-Type': 'application/json'
-    }
+    client = OpenAI(
+        base_url="https://api.scaledown.ai/v1",
+        api_key="YOUR_API_KEY",
+    )
     ```
   </Tab>
   <Tab title="TypeScript" icon="typescript">
     ```typescript
-    // ScaleDown API endpoint
-    const url = "[https://api.scaledown.xyz/compress/raw/](https://api.scaledown.xyz/compress/raw/)";
+    import OpenAI from "openai";
 
-    // Your headers (replace YOUR_API_KEY with your actual key)
-    const headers = {
-        'x-api-key': 'YOUR_API_KEY',
-        'Content-Type': 'application/json'
-    };
-    ```
-  </Tab>
-  <Tab title="JavaScript" icon="javascript">
-    ```javascript
-    // ScaleDown API endpoint
-    const url = "[https://api.scaledown.xyz/compress/raw/](https://api.scaledown.xyz/compress/raw/)";
-
-    // Your headers (replace YOUR_API_KEY with your actual key)
-    const headers = {
-        'x-api-key': 'YOUR_API_KEY',
-        'Content-Type': 'application/json'
-    };
-    ```
-  </Tab>
-</Tabs>
-
-### Step 2: Configure Your Compression
-Separate your context from your main prompt and set the compression rate to `"auto"` for the best results.
-
-<Tabs>
-  <Tab title="Python" icon="python">
-    ```python
-    payload = {
-        "context": "Context about your specific topic or instructions here",
-        "prompt": "Your actual query or question here",
-        "scaledown": {
-            "rate": "auto" # Automatic compression rate optimization
-        }
-    }
-    ```
-  </Tab>
-  <Tab title="TypeScript" icon="typescript">
-    ```typescript
-    interface CompressRequest {
-        context: string;
-        prompt: string;
-        scaledown: {
-            rate: string;
-        };
-    }
-
-    const payload: CompressRequest = {
-        context: "Context about your specific topic or instructions here",
-        prompt: "Your actual query or question here",
-        scaledown: {
-            rate: "auto" // Automatic compression rate optimization
-        }
-    };
-    ```
-  </Tab>
-  <Tab title="JavaScript" icon="javascript">
-    ```javascript
-    const payload = {
-        context: "Context about your specific topic or instructions here",
-        prompt: "Your actual query or question here",
-        scaledown: {
-            rate: "auto" // Automatic compression rate optimization
-        }
-    };
-    ```
-  </Tab>
-</Tabs>
-
-### Step 3: Make the Request
-With your request set up and configured, you can now execute the API call.
-
-<Tabs>
-  <Tab title="Python" icon="python">
-    ```python
-    response = requests.post(url, headers=headers, data=json.dumps(payload))
-    result = response.json()
-
-    print(result)
-    ```
-  </Tab>
-  <Tab title="TypeScript" icon="typescript">
-    ```typescript
-    // Assuming you're using a fetch-like library (e.g., node-fetch)
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify(payload)
+    const client = new OpenAI({
+      baseURL: "https://api.scaledown.ai/v1",
+      apiKey: "YOUR_API_KEY",
     });
-    const result = await response.json();
-
-    console.log(result);
     ```
   </Tab>
-  <Tab title="JavaScript" icon="javascript">
-    ```javascript
-    // Using Fetch API in a browser or Node.js environment
-    fetch(url, {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify(payload)
-    })
-    .then(response => response.json())
-    .then(result => {
-        console.log(result);
-    })
-    .catch(error => console.error('Error:', error));
+  <Tab title="cURL" icon="terminal">
+    ```bash
+    # Every request goes to this endpoint with your key in the x-api-key header
+    POST https://api.scaledown.ai/v1/chat/completions
+    x-api-key: YOUR_API_KEY
     ```
   </Tab>
 </Tabs>
 
-That's it! Your prompt is now compressed and ready to be used with your AI model.
+### Step 2: Describe what to extract
+
+Put the text in the user message and describe the fields you want with a JSON schema. Each property name becomes an entity type, and its `description` tells the model what to look for.
+
+<Tabs>
+  <Tab title="Python" icon="python">
+    ```python
+    messages = [{"role": "user", "content": "Acme Corp invoiced $500 on 2024-01-05."}]
+
+    response_format = {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "invoice",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "vendor": {"type": "string", "description": "company name"},
+                    "amount": {"type": "string", "description": "dollar amount"},
+                    "date": {"type": "string", "description": "invoice date"},
+                },
+            },
+        },
+    }
+    ```
+  </Tab>
+  <Tab title="TypeScript" icon="typescript">
+    ```typescript
+    const messages = [
+      { role: "user" as const, content: "Acme Corp invoiced $500 on 2024-01-05." },
+    ];
+
+    const response_format = {
+      type: "json_schema" as const,
+      json_schema: {
+        name: "invoice",
+        schema: {
+          type: "object",
+          properties: {
+            vendor: { type: "string", description: "company name" },
+            amount: { type: "string", description: "dollar amount" },
+            date: { type: "string", description: "invoice date" },
+          },
+        },
+      },
+    };
+    ```
+  </Tab>
+  <Tab title="cURL" icon="terminal">
+    ```bash
+    # The request body, used in Step 3
+    {
+      "model": "extract",
+      "messages": [
+        {"role": "user", "content": "Acme Corp invoiced $500 on 2024-01-05."}
+      ],
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "invoice",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "vendor": {"type": "string", "description": "company name"},
+              "amount": {"type": "string", "description": "dollar amount"},
+              "date":   {"type": "string", "description": "invoice date"}
+            }
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### Step 3: Make the request
+Set `model` to `extract` and send the request. The result is a JSON string in `choices[0].message.content`, so parse it to read the entities.
+
+<Tabs>
+  <Tab title="Python" icon="python">
+    ```python
+    r = client.chat.completions.create(
+        model="extract",
+        messages=messages,
+        response_format=response_format,
+    )
+    result = json.loads(r.choices[0].message.content)
+
+    print(result["entities"])
+    ```
+  </Tab>
+  <Tab title="TypeScript" icon="typescript">
+    ```typescript
+    const r = await client.chat.completions.create({
+      model: "extract",
+      messages,
+      response_format,
+    });
+    const result = JSON.parse(r.choices[0].message.content!);
+
+    console.log(result.entities);
+    ```
+  </Tab>
+  <Tab title="cURL" icon="terminal">
+    ```bash
+    curl -X POST https://api.scaledown.ai/v1/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "x-api-key: YOUR_API_KEY" \
+      -d '{
+        "model": "extract",
+        "messages": [
+          {"role": "user", "content": "Acme Corp invoiced $500 on 2024-01-05."}
+        ],
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "invoice",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "vendor": {"type": "string", "description": "company name"},
+                "amount": {"type": "string", "description": "dollar amount"},
+                "date":   {"type": "string", "description": "invoice date"}
+              }
+            }
+          }
+        }
+      }'
+    ```
+  </Tab>
+</Tabs>
+
+That's it! You've extracted structured fields from raw text. To go further, see the full [Extract reference](/api-reference/extract), or try [Classify](/api-reference/classify-overview), [Toolcall](/api-reference/toolcall-overview), [Summarize](/api-reference/summarize-overview) and [Compress](/api-reference/compress-overview).
 
 Next: [understand the response](/response).

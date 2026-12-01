@@ -1,5 +1,6 @@
 ---
-title: "Toolcall"
+title: "Toolcall reference"
+sidebarTitle: "Reference"
 description: "Return the tool call to make for a conversation, constrained to your tool definitions, in the OpenAI tool_calls format."
 "og:image": "https://docs.scaledown.ai/pictures/cards/toolcall.png"
 "twitter:image": "https://docs.scaledown.ai/pictures/cards/toolcall.png"
@@ -8,12 +9,6 @@ description: "Return the tool call to make for a conversation, constrained to yo
 "og:title": "Tool Calling: Toolcall"
 ---
 
-<Note>
-The `toolcall` model is in **alpha**. The API shape and behavior may change,
-and there is no SLA yet. We welcome feedback at
-[support@scaledown.ai](mailto:support@scaledown.ai).
-</Note>
-
 ## Overview
 
 Toolcall is called through the OpenAI-compatible `POST /v1/chat/completions` endpoint. Set `model` to `toolcall` (latest) or `toolcall-1` (pinned to version 1) and send the conversation plus your tool definitions. The model returns exactly one tool call - the function to invoke and its arguments, as a JSON string that validates against that tool's schema. It never returns text: `content` is always `null`.
@@ -21,7 +16,7 @@ Toolcall is called through the OpenAI-compatible `POST /v1/chat/completions` end
 Because the endpoint is OpenAI-compatible, you can point an unmodified OpenAI or OpenRouter SDK at ScaleDown by changing only the base URL and API key.
 
 ```
-POST https://api.scaledown.xyz/v1/chat/completions
+POST https://api.scaledown.ai/v1/chat/completions
 ```
 
 ## Request
@@ -47,7 +42,7 @@ POST https://api.scaledown.xyz/v1/chat/completions
 ### Example
 
 ```bash
-curl https://api.scaledown.xyz/v1/chat/completions \
+curl https://api.scaledown.ai/v1/chat/completions \
   -H "x-api-key: $SCALEDOWN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

@@ -1,5 +1,6 @@
 ---
-title: "Extract"
+title: "Extract reference"
+sidebarTitle: "Reference"
 description: "Extract named entities from text using a custom-defined schema through the OpenAI-compatible chat completions API."
 "og:image": "https://docs.scaledown.ai/pictures/cards/extract.png"
 "twitter:image": "https://docs.scaledown.ai/pictures/cards/extract.png"
@@ -14,7 +15,7 @@ Extract is called through the OpenAI-compatible `POST /v1/chat/completions` endp
 Because the endpoint is OpenAI-compatible, you can point an unmodified OpenAI or OpenRouter SDK at ScaleDown by changing only the base URL and API key.
 
 ```
-POST https://api.scaledown.xyz/v1/chat/completions
+POST https://api.scaledown.ai/v1/chat/completions
 ```
 
 ## Request
@@ -143,7 +144,7 @@ The Python and TypeScript examples assume this client:
 import json
 from openai import OpenAI
 
-client = OpenAI(base_url="https://api.scaledown.xyz/v1", api_key="<your-api-key>")
+client = OpenAI(base_url="https://api.scaledown.ai/v1", api_key="<your-api-key>")
 ```
 
 ### Basic extraction
@@ -151,7 +152,7 @@ client = OpenAI(base_url="https://api.scaledown.xyz/v1", api_key="<your-api-key>
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/v1/chat/completions \
+curl -X POST https://api.scaledown.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -203,7 +204,7 @@ print(result["entities"])
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "https://api.scaledown.xyz/v1",
+  baseURL: "https://api.scaledown.ai/v1",
   apiKey: "<your-api-key>",
 });
 
@@ -255,7 +256,7 @@ Pass a base64-encoded photo, scan, or PDF through `extra_body` and the text is r
 ```bash cURL
 DOCUMENT=$(base64 -b 0 -i receipt.jpg)
 
-curl -X POST https://api.scaledown.xyz/v1/chat/completions \
+curl -X POST https://api.scaledown.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -348,7 +349,7 @@ print(json.loads(r.choices[0].message.content)["structured_result"])
 ```
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/v1/chat/completions \
+curl -X POST https://api.scaledown.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -388,7 +389,7 @@ curl -X POST https://api.scaledown.xyz/v1/chat/completions \
 
 Some of the fields you want are not really *extraction* targets - they are **decisions**. "Is this account past due?" or "Is this an electric or gas meter?" have no verbatim span to pull; they require judging the text against a fixed set of options. The extraction model is tuned to copy spans out of the source, so it is a poor fit for these, and mixing them into an extraction call drags down accuracy for every key.
 
-To handle these, mark the key as a **classification key** by constraining it to a fixed list of labels. Any key constrained this way is split out of the extraction call and routed to our [classification model](/api-reference/classify) instead - a Constrained Decoding Model (CDM) purpose-built for categorical and boolean decisions, using constrained decoding over your labels with calibrated confidence scores. The rest of the request extracts as normal, and classified values are merged back into the same response so nothing changes on your side.
+To handle these, mark the key as a **classification key** by constraining it to a fixed list of labels. Any key constrained this way is split out of the extraction call and routed to our [classification model](/api-reference/classify-overview) instead - a Constrained Decoding Model (CDM) purpose-built for categorical and boolean decisions, using constrained decoding over your labels with calibrated confidence scores. The rest of the request extracts as normal, and classified values are merged back into the same response so nothing changes on your side.
 
 Each label has a name and, optionally, a `rubric` describing when that label applies. **Rubrics meaningfully improve accuracy** - prefer them over bare strings for anything non-obvious. An optional per-key `description` adds context about the decision.
 
@@ -430,7 +431,7 @@ print(json.loads(r.choices[0].message.content)["entities"])
 ```
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/v1/chat/completions \
+curl -X POST https://api.scaledown.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{

@@ -10,11 +10,11 @@ description: "Call extract and summarize synchronously through an OpenAI-compati
 
 ## Overview
 
-The base URL is `https://api.scaledown.xyz/v1` (note `.xyz`; `api.scaledown.ai` is not an API host). `GET /v1/models` lists `compress`, `extract`, `extract-1`, `summarize`, `summarize-1` (and the classify models `classify` and `classify-1`, which are called through [Decisions](/api-reference/decisions) and [`/classify`](/api-reference/classify), not chat completions), each with a 1,000,000-token context window.
+The base URL is `https://api.scaledown.ai/v1`. `GET /v1/models` lists `compress`, `extract`, `extract-1`, `summarize`, `summarize-1`, `toolcall`, `toolcall-1` (and the classify models `classify` and `classify-1`, which are called through [Decisions](/api-reference/decisions) and `/classify`, not chat completions), each with a 1,000,000-token context window.
 
-The `extract` and `summarize` models are available through a
+The `extract`, `summarize` and `toolcall` models are available through a
 standard OpenAI-compatible `POST /v1/chat/completions` endpoint. Select the
-model with the `model` field (`extract` / `summarize` for the latest version, `extract-1` / `summarize-1` to pin version 1) — exactly as the [Batch API](/api-reference/batch)
+model with the `model` field (`extract` / `summarize` / `toolcall` for the latest version, `extract-1` / `summarize-1` / `toolcall-1` to pin version 1) — exactly as the [Batch API](/api-reference/batch)
 does. This lets you point an unmodified OpenAI (or OpenRouter) SDK client at
 ScaleDown.
 
@@ -65,7 +65,9 @@ abridged to the chat-completions models.
     },
     { "id": "extract-1",   "...": "..." },
     { "id": "summarize",   "...": "..." },
-    { "id": "summarize-1", "...": "..." }
+    { "id": "summarize-1", "...": "..." },
+    { "id": "toolcall",    "...": "..." },
+    { "id": "toolcall-1",  "...": "..." }
   ]
 }
 ```
@@ -82,7 +84,7 @@ last **user** message carries the text.
 ```python
 from openai import OpenAI
 
-client = OpenAI(base_url="https://api.scaledown.xyz/v1", api_key="YOUR_KEY")
+client = OpenAI(base_url="https://api.scaledown.ai/v1", api_key="YOUR_KEY")
 
 r = client.chat.completions.create(
     model="summarize",

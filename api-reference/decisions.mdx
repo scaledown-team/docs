@@ -1,8 +1,7 @@
 ---
-title: "Decisions API"
-sidebarTitle: "Decisions API"
-openapi: "POST /v1/scaledown"
-description: "POST /v1/scaledown - Jev-compatible request and response. Send a state and a set of typed questions, get one answer per question."
+title: "Decisions API reference"
+sidebarTitle: "Reference"
+description: "Send a state and a set of typed questions, get one answer per question."
 "og:image": "https://docs.scaledown.ai/pictures/cards/classify.png"
 "twitter:image": "https://docs.scaledown.ai/pictures/cards/classify.png"
 "og:image:width": "1200"
@@ -11,7 +10,11 @@ description: "POST /v1/scaledown - Jev-compatible request and response. Send a s
 
 ## Overview
 
-The `/v1/scaledown` endpoint mirrors [TypeSafe's Jev Decisions API](https://openrouter.ai/docs/guides/community/jev) request/response shape. You send a `state` object plus a `questions` map, and get back one typed `answer` per question. `choice`, `noul`, and `score` questions are all answered using the same calibrated scoring [`/classify`](/api-reference/classify) uses.
+The `/v1/scaledown` endpoint mirrors [TypeSafe's Jev Decisions API](https://openrouter.ai/docs/guides/community/jev) request/response shape. You send a `state` object plus a `questions` map, and get back one typed `answer` per question. `choice`, `noul`, and `score` questions are all answered using the same calibrated scoring `/classify` uses.
+
+```
+POST https://api.scaledown.ai/v1/scaledown
+```
 
 ## Request
 
@@ -183,7 +186,7 @@ Include your API key in every request using the `x-api-key` header.
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/v1/scaledown \
+curl -X POST https://api.scaledown.ai/v1/scaledown \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -207,7 +210,7 @@ curl -X POST https://api.scaledown.xyz/v1/scaledown \
 import requests
 
 response = requests.post(
-    "https://api.scaledown.xyz/v1/scaledown",
+    "https://api.scaledown.ai/v1/scaledown",
     headers={"x-api-key": "<your-api-key>"},
     json={
         "model": "classify-1",
@@ -229,7 +232,7 @@ print(response.json())
 ```
 
 ```typescript TypeScript
-const response = await fetch("https://api.scaledown.xyz/v1/scaledown", {
+const response = await fetch("https://api.scaledown.ai/v1/scaledown", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -282,7 +285,7 @@ const data = await response.json();
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/v1/scaledown \
+curl -X POST https://api.scaledown.ai/v1/scaledown \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -307,7 +310,7 @@ curl -X POST https://api.scaledown.xyz/v1/scaledown \
 import requests
 
 response = requests.post(
-    "https://api.scaledown.xyz/v1/scaledown",
+    "https://api.scaledown.ai/v1/scaledown",
     headers={"x-api-key": "<your-api-key>"},
     json={
         "state": {"text": "The invoice is overdue and the customer is threatening to cancel."},
@@ -330,7 +333,7 @@ print(response.json())
 ```
 
 ```typescript TypeScript
-const response = await fetch("https://api.scaledown.xyz/v1/scaledown", {
+const response = await fetch("https://api.scaledown.ai/v1/scaledown", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -385,7 +388,7 @@ Use `score` for an ordered-scale rating, like severity or quality. `criteria` is
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/v1/scaledown \
+curl -X POST https://api.scaledown.ai/v1/scaledown \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -408,7 +411,7 @@ curl -X POST https://api.scaledown.xyz/v1/scaledown \
 import requests
 
 response = requests.post(
-    "https://api.scaledown.xyz/v1/scaledown",
+    "https://api.scaledown.ai/v1/scaledown",
     headers={"x-api-key": "<your-api-key>"},
     json={
         "state": {
@@ -432,7 +435,7 @@ print(response.json())
 ```
 
 ```typescript TypeScript
-const response = await fetch("https://api.scaledown.xyz/v1/scaledown", {
+const response = await fetch("https://api.scaledown.ai/v1/scaledown", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -493,7 +496,7 @@ const data = await response.json();
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.scaledown.xyz/v1/scaledown \
+curl -X POST https://api.scaledown.ai/v1/scaledown \
   -H "Content-Type: application/json" \
   -H "x-api-key: <your-api-key>" \
   -d '{
@@ -548,6 +551,6 @@ curl -X POST https://api.scaledown.xyz/v1/scaledown \
 - `"classify"` and `"classify-1"` are the only supported `model` values. Omit it (defaults to `"classify-1"`) or pass either explicitly - any other value is rejected with `422`.
 - Every question in a request - `choice`, `noul`, or `score` - is one separate calibrated model call, run concurrently. `usage` is the sum across all of them - a request with a `choice`, a `noul`, and a `score` question makes 3 calls and bills for all 3.
 - `score`'s `criteria` is an **ordered array** (2-10 levels), unlike `choice`'s unordered `{key: description}` map - the array position is the level index.
-- No `reasoning` field exists on this endpoint - it never generates a free-form explanation, unlike [`/classify`](/api-reference/classify), which returns one by default (the `reasoning` parameter).
-- No batching - each request evaluates one `state`. To classify many items, use [`/classify`](/api-reference/classify)'s `chunks` array instead.
-- See [Differences from Jev](/api-reference/decisions-overview#differences-from-jev) for the full compatibility matrix.
+- No `reasoning` field exists on this endpoint - it never generates a free-form explanation, unlike `/classify`, which returns one by default (the `reasoning` parameter).
+- No batching - each request evaluates one `state`. To classify many items, use `/classify`'s `chunks` array instead.
+- See [Differences from Jev](/api-reference/classify-overview#differences-from-jev) for the full compatibility matrix.
