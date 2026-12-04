@@ -97,7 +97,7 @@ import json
 print(json.loads(r.choices[0].message.content)["summary"])
 ```
 
-`max_tokens` is honored as the standard OpenAI field for `summarize`, but is capped at 1000 (the default). If a summary is cut off, the JSON result has `finish_reason: "length"` and a `notice`; for a higher limit, email neal@scaledown.ai.
+`max_tokens` is honored as the standard OpenAI field for `summarize`, but is capped at 4000 (the default). If a summary is cut off, the JSON result has `finish_reason: "length"` and a `notice`; for a higher limit, email neal@scaledown.ai.
 
 ---
 
