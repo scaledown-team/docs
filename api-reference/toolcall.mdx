@@ -22,7 +22,7 @@ POST https://api.scaledown.ai/v1/chat/completions
 ## Request
 
 <ParamField body="model" type="string" required>
-  `"toolcall"` (always the latest version) or `"toolcall-1"` (pinned to version 1). Both currently behave identically.
+  `"toolcall"` (always the latest version) or `"toolcall-1"` (pinned to version 1). Both currently behave identically. Use `"toolcall-fast"` (or `"toolcall-fast-1"`) for the same model with lower latency, capped at 100k input tokens.
 </ParamField>
 
 <ParamField body="messages" type="array" required>
@@ -76,7 +76,7 @@ curl https://api.scaledown.ai/v1/chat/completions \
 A standard `chat.completion`.
 
 <ResponseField name="model" type="string">
-  Echoes the `model` you sent (`toolcall` or `toolcall-1`).
+  Echoes the `model` you sent (for example `toolcall`, `toolcall-1` or `toolcall-fast`).
 </ResponseField>
 
 <ResponseField name="choices[0].message.content" type="null">
@@ -185,13 +185,14 @@ Empirically (BFCL v3 benchmarking: 93% single-tool / 91% multi-tool selection ac
 | Invalid `parameters` | 400 | `tools[0] ('<name>'): 'parameters' must be a JSON Schema object.` |
 | `response_format` present | 400 | `This model only returns tool calls; 'response_format' is not supported.` |
 | `stream: true` | 400 | Streaming is not supported. |
+| Input over 100k tokens (`toolcall-fast` only) | 400 | `The 'toolcall-fast' model accepts at most 100,000 input tokens; ...` Shorten the input or use `toolcall`. |
 | Transient upstream issue | 502 | Retry with backoff (idempotent requests are safe to retry). |
 
 ## Limits
 
 | Limit | Value |
 |---|---|
-| Max context | 1,000,000 tokens |
+| Max context | 1,000,000 tokens (`toolcall-fast`: 100,000 input tokens) |
 | Max tools per request | 64 |
 | Tool calls per response | exactly 1 |
 | Streaming | not supported |
