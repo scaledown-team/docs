@@ -25,6 +25,18 @@ Because the endpoint is OpenAI-compatible, you can point an unmodified OpenAI or
 
 **You don't need parallel tool calls.** Toolcall returns exactly one tool call per response. If a request implies several actions, issue follow-up turns or one request per action.
 
+## Toolcall-Fast
+
+`toolcall-fast` is the same model as `toolcall` with one difference: input is capped at **100,000 tokens**. In exchange it is faster and responds with lower latency, so use it for interactive agents and routers where the conversation and tool definitions fit comfortably under the cap. Requests over 100k input tokens are rejected with a `400`; send those to `toolcall`, which accepts up to 1M.
+
+| | `toolcall` | `toolcall-fast` |
+|---|---|---|
+| Behavior, output format, tools, pricing | Same | Same |
+| Max input | 1M tokens | 100k tokens |
+| Latency | Low | Lower |
+
+Everything else on this page and in the [API reference](/api-reference/toolcall) applies to both. Set `model` to `toolcall-fast` (latest) or `toolcall-fast-1` (pinned to version 1).
+
 ## Common use cases
 
 | Use case | Example |
@@ -61,7 +73,7 @@ Toolcall handles routing and argument extraction. Your application executes the 
 | Refusals | Never declines - with `tool_choice: "auto"` it always picks a tool |
 | Parallel calls | Not supported (one call per response) |
 | Tools per request | Up to 64 |
-| Context | Up to 1M tokens; text, image (url/base64) and file inputs |
+| Context | Up to 1M tokens (100k for `toolcall-fast`); text, image (url/base64) and file inputs |
 | Streaming | Not supported |
 | Sampling | Fixed server-side; `temperature` etc. are accepted but ignored |
 

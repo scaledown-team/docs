@@ -10,7 +10,7 @@ description: "Call extract and summarize synchronously through an OpenAI-compati
 
 ## Overview
 
-The base URL is `https://api.scaledown.ai/v1`. `GET /v1/models` lists `compress`, `extract`, `extract-1`, `summarize`, `summarize-1`, `toolcall`, `toolcall-1` (and the classify models `classify` and `classify-1`, which are called through [Decisions](/api-reference/decisions) and `/classify`, not chat completions), each with a 1,000,000-token context window.
+The base URL is `https://api.scaledown.ai/v1`. `GET /v1/models` lists `compress`, `extract`, `extract-1`, `summarize`, `summarize-1`, `toolcall`, `toolcall-1`, `toolcall-fast`, `toolcall-fast-1` (and the classify models `classify` and `classify-1`, which are called through [Decisions](/api-reference/decisions) and `/classify`, not chat completions), each with a 1,000,000-token context window (100,000 for `toolcall-fast` and `toolcall-fast-1`).
 
 The `extract`, `summarize` and `toolcall` models are available through a
 standard OpenAI-compatible `POST /v1/chat/completions` endpoint. Select the
@@ -67,7 +67,9 @@ abridged to the chat-completions models.
     { "id": "summarize",   "...": "..." },
     { "id": "summarize-1", "...": "..." },
     { "id": "toolcall",    "...": "..." },
-    { "id": "toolcall-1",  "...": "..." }
+    { "id": "toolcall-1",  "...": "..." },
+    { "id": "toolcall-fast",   "...": "..." },
+    { "id": "toolcall-fast-1", "...": "..." }
   ]
 }
 ```
